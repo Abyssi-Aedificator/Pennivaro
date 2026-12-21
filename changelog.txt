@@ -1,0 +1,11 @@
+Pennivaro Changelog
+===================
+
+Unreleased
+-----------
+
+Added
+- Initialized the repository with the GNU General Public License v3.0.
+- Added AGENTS.md with contributor guidelines.
+- Added README.md with project information.
+- Added changelog.txt to track project changes.
