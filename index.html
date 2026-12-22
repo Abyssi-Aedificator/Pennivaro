@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182838">
+  <title>Pennivaro — Budget ledger</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Workspace">
+    <a class="brand" href="#ledger"><img class="brand-symbol" src="icon.png" alt="" width="34" height="34"><span class="brand-name">Pennivaro</span></a>
+    <nav class="workspace-nav" aria-label="Main navigation">
+      <a id="ledger-nav" href="#ledger" class="navigation-link" aria-current="page"><span class="nav-icon ledger-icon" aria-hidden="true"></span>Ledger</a>
+      <a id="settings" href="#settings" class="navigation-link"><span class="nav-icon settings-icon" aria-hidden="true">⚙</span>Settings</a>
+    </nav>
+    <div id="sidebar-accounts" class="sidebar-accounts"><h2>Accounts</h2><div id="account-nav"></div></div>
+    <nav id="settings-nav" class="sidebar-settings" aria-label="Settings navigation" hidden>
+      <h2>Settings</h2>
+      <a class="settings-link" href="#settings/rules" data-settings-tab="rules"><span aria-hidden="true" class="settings-nav-icon">⇄</span>Transaction rules</a>
+      <a class="settings-link" href="#settings/categories" data-settings-tab="categories"><span aria-hidden="true" class="settings-nav-icon">▦</span>Categories</a>
+      <a class="settings-link" href="#settings/bank" data-settings-tab="bank"><span aria-hidden="true" class="settings-nav-icon">▤</span>Bank import</a>
+      <a class="settings-link" href="#settings/appearance" data-settings-tab="appearance"><span aria-hidden="true" class="settings-nav-icon">◐</span>Appearance</a>
+      <a class="settings-link" href="#settings/database" data-settings-tab="database"><span aria-hidden="true" class="settings-nav-icon">▱</span>Local database</a>
+    </nav>
+    <div class="sidebar-bottom"><span id="db-status" class="status" role="status">Opening local database…</span><span>Stored on this device</span></div>
+  </aside>
+  <main id="ledger-page">
+    <div class="heading">
+      <div><h1>Ledger</h1><p class="page-description">Transactions and account activity</p></div>
+      <button id="import" class="primary">↑ Import statement</button>
+    </div>
+    <div class="month-strip">
+      <div class="month-switch"><button id="prev" aria-label="Previous month">←</button><label><span class="sr-only">Month</span><input id="month" type="month"></label><button id="next" aria-label="Next month">→</button></div>
+      <button id="today" class="subtle">This month</button>
+      <label class="account-filter"><span>Account</span><select id="account"><option value="">All accounts</option></select></label>
+    </div>
+    <section class="totals" aria-label="Monthly totals">
+      <div class="total lead"><p><span class="metric-mark net-mark" aria-hidden="true"></span>Net movement</p><strong id="net">$0.00</strong><small>Income less spending</small></div>
+      <div class="total"><p><span class="metric-mark income-mark" aria-hidden="true"></span>Money in</p><strong id="income">$0.00</strong><small>Positive transactions</small></div>
+      <div class="total"><p><span class="metric-mark spending-mark" aria-hidden="true"></span>Money out</p><strong id="spending">$0.00</strong><small>Negative transactions</small></div>
+    </section>
+    <section class="ledger-section">
+      <div class="section-heading"><h2>Transactions <span id="count" class="count">0</span></h2><div class="ledger-actions"><button id="apply-rules" class="outline" title="Apply rules to all stored transactions">Apply rules</button><button id="export" class="outline">↓ Export CSV</button></div></div>
+      <div class="filter-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search transactions" aria-label="Search transactions"></label><select id="type" aria-label="Transaction direction"><option value="">All transactions</option><option value="out">Money out</option><option value="in">Money in</option></select></div>
+      <div class="table-wrap">
+        <table><thead><tr><th scope="col">Date</th><th scope="col">Transaction</th><th scope="col">Account</th><th scope="col">Category</th><th scope="col" class="amount">Amount</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="transactions"></tbody></table>
+      </div>
+      <div id="empty" class="empty"><span class="empty-mark">↳</span><div><h3>Your ledger is ready.</h3><p>Import a CSV statement from your bank to start tracking transactions.</p></div><button id="empty-import" class="subtle">Import CSV →</button></div>
+    </section>
+    <footer><span>All amounts in CAD</span><span>Your financial data stays in this browser.</span></footer>
+  </main>
+  <main id="settings-page" hidden>
+    <div class="heading"><div><h1>Settings</h1><p class="page-description">Manage imports, categories and automation</p></div><a class="subtle" href="#ledger">← Back to ledger</a></div>
+    <div class="settings-layout">
+    <section class="rules-section" data-settings-panel="rules" aria-labelledby="rules-heading">
+      <div class="section-heading"><h2 id="rules-heading">Transaction rules</h2><button id="apply-rules-settings" class="outline">Apply to existing transactions</button></div>
+      <p class="note">Enabled rules run automatically on import. Rules are checked in order against the original statement values, and the first match wins.</p>
+      <form id="rule-form" class="rule-form">
+        <h3 id="rule-form-heading">Create a rule</h3>
+        <div class="rule-condition">
+          <label>When<select id="rule-field" name="field"><option value="name">Transaction name</option><option value="account">Account</option></select></label>
+          <label>Comparison<select id="rule-operator" name="operator"><option value="contains">Contains</option><option value="equals">Equals</option><option value="startsWith">Starts with</option><option value="endsWith">Ends with</option></select></label>
+          <label>Match text<input id="rule-value" name="value" placeholder="e.g. NETFLIX" maxlength="200" required></label>
+        </div>
+        <div class="rule-condition">
+          <label>Rename transaction<input id="rule-name" name="name" placeholder="Keep original name" maxlength="200"></label>
+          <label>Set account<input id="rule-account" name="account" placeholder="Keep original account" maxlength="100"></label>
+          <label>Set category<select id="rule-category" name="category"><option value="">Keep category</option></select></label>
+        </div>
+        <div class="rule-form-actions"><button type="button" id="cancel-rule" class="subtle" hidden>Cancel edit</button><button type="submit" id="save-rule" class="primary">Create rule</button></div>
+      </form>
+      <div id="rules-list" class="rules-list"></div>
+    </section>
+      <section class="settings-section" data-settings-panel="categories">
+        <div class="section-heading"><h2>Categories</h2><span class="note" id="category-count"></span></div>
+        <p class="note">Manage the categories available in your transaction ledger.</p>
+        <form id="category-form" class="category-form"><label class="sr-only" for="category-name">New category name</label><input id="category-name" name="category" required maxlength="50" placeholder="New category"><button class="primary" type="submit">Add category</button></form>
+        <div id="category-list" class="category-list"></div>
+      </section>
+      <section class="settings-section" data-settings-panel="bank">
+        <div class="section-heading"><h2>Bank import</h2></div>
+        <label>Import bank<select id="bank"><option value="rbc">Royal Bank of Canada (RBC)</option></select></label>
+        <p class="note">The selected bank determines the CSV column mapping and date format.</p>
+      </section>
+      <section class="settings-section" data-settings-panel="appearance">
+        <div class="section-heading"><h2>Appearance</h2></div>
+        <label>Theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system" selected>System</option></select></label>
+        <p class="note">System follows your device's appearance preference.</p>
+      </section>
+      <section class="settings-section" data-settings-panel="database">
+        <div class="section-heading"><h2>Local database</h2></div>
+        <p class="note">Transactions and settings are stored in IndexedDB on this device.</p>
+        <button id="backup" class="outline">Download database backup</button>
+        <label class="restore-label">Restore backup<input id="restore" type="file" accept=".json,application/json"></label>
+      </section>
+    </div>
+    <footer><span>Pennivaro / Local finance ledger</span><span>Your financial data stays in this browser.</span></footer>
+  </main>
+  <dialog id="import-dialog" class="import-dialog">
+    <div class="dialog-title"><h2>Import statement</h2><button data-close class="close" aria-label="Close">×</button></div>
+    <div class="import-bank"><span>Bank</span><strong id="import-bank">Royal Bank of Canada (RBC)</strong></div>
+    <label class="file-label">Select a CSV statement<input id="csv" type="file" accept=".csv,text/csv"></label>
+    <p id="import-message" class="note" role="status">Required columns: Type de compte, Date de l’opération, Description 1 and CAD.</p>
+    <div id="preview" hidden><div class="table-wrap preview-wrap"><table><thead><tr><th>Date</th><th>Transaction</th><th>Account</th><th>Category</th><th class="amount">CAD</th></tr></thead><tbody id="preview-rows"></tbody></table></div></div>
+    <div class="dialog-actions"><button data-close class="outline">Cancel</button><button id="confirm" class="primary" disabled>Import transactions</button></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

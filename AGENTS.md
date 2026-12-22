@@ -2,40 +2,43 @@
 
 ## Project Structure & Module Organization
 
-Pennivaro is in its initial setup phase. The repository currently contains this guide and the GNU General Public License (GPL-3.0) in `LICENSE`.
+Pennivaro is a dependency-free, single-page personal finance application built with HTML, CSS, JavaScript ES modules, and IndexedDB.
 
+- `index.html`, `styles.css`, and `icon.png` define the interface and branding.
+- `src/app.js` manages the ledger, settings, and user workflows.
+- `src/import.js` handles bank-specific CSV parsing and duplicate detection.
+- `src/rules.js` validates and applies transaction rules.
+- `src/db.js` manages IndexedDB operations.
+- `server.js` serves approved application files locally.
+- `tests/` contains automated JavaScript tests.
 - Keep `LICENSE` intact.
-- Establish source, test, and asset directories when the project's scope and technology are chosen.
-- Organize new files by feature or responsibility and document the resulting structure in the repository README.
-- Keep generated files, dependencies, and local configuration out of version control when tooling is introduced.
 
 ## Build, Test, and Development Commands
 
-No build system, dependency manager, development server, or test runner is currently configured.
+Use Node.js 20 or later. Dependencies and a build step are unnecessary.
 
+- `npm start` or `node server.js` — run the app at `http://127.0.0.1:8080`.
+- `npm test` or `node --test` — run the built-in Node.js test runner.
+- `node --check src/app.js` — check JavaScript syntax.
 - `git status --short` — review local changes before starting work.
 - `git diff` — inspect changes to tracked files before committing.
-- Document installation, development, build, and test commands alongside the first implementation.
-
-Use the commands and tooling established by the project once they are available.
 
 ## Coding Style & Naming Conventions
 
-Follow the conventions of the selected language and framework. Use descriptive names, consistent indentation, and readable formatting. Keep related logic together and avoid unnecessary abstractions or dependencies. Apply the project's formatter and linter when configured.
+Use two-space indentation, camelCase for JavaScript names, and kebab-case for CSS classes and HTML IDs. Keep browser UI logic separate from import, rule, and database logic. Reuse existing theme variables for Light and Dark styles. Preserve original imported transaction details for duplicate detection, and store monetary amounts as integer cents.
 
 ## Testing Guidelines
 
-A testing framework and coverage target have yet to be established. When implementation begins, document how to run tests and follow the chosen framework's naming conventions. Test important user workflows, expected behavior, and relevant edge cases. Run available checks before submitting changes.
+Use `node:test` and `node:assert/strict`. Name tests `*.test.js` under `tests/` and describe their expected behavior. Cover bank mappings, malformed CSV rows, duplicate imports, rule matching, and compatibility with existing local data. Use synthetic fixtures only. For workflow changes, verify relevant behavior in a local browser, including theme and navigation changes.
 
 ## Commit & Pull Request Guidelines
 
-The Git history currently contains a single commit, `Initial commit`, so an established commit convention is unavailable.
-
 - Write short, descriptive commit messages in the imperative mood.
 - Keep each commit focused on a coherent change.
+- Update `README.md` and `changelog.txt` when features or development commands change.
 - Open pull requests with a summary, relevant verification results, and links to related issues when available.
-- Include screenshots for changes that affect the user interface.
+- Include UI screenshots with fictional transactions for visual changes.
 
 ## Security & Configuration
 
-Never commit credentials, secrets, or personal data. Document required configuration and use example files with placeholder values when appropriate.
+Keep financial data local to the browser. Never commit real bank statements, account numbers, backups, credentials, or personal transaction records. Keep the development server bound to localhost, and preserve existing IndexedDB data when changing its schema or settings.

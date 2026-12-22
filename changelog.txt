@@ -5,7 +5,23 @@ Unreleased
 -----------
 
 Added
-- Initialized the repository with the GNU General Public License v3.0.
-- Added AGENTS.md with contributor guidelines.
-- Added README.md with project information.
-- Added changelog.txt to track project changes.
+- Single-page personal finance ledger with local IndexedDB persistence.
+- Royal Bank of Canada CSV import with preview, UTF-8 and Windows-1252 support, and duplicate detection.
+- Monthly CAD summaries, account and transaction filters, and CSV export.
+- Persistent categories with creation, renaming, removal, and transaction assignment.
+- Transaction rules with configurable matching, ordered priority, and automatic or manual application.
+- Local database backup and restoration, including settings and rules.
+- Light, Dark, and System appearance preferences with local persistence.
+- Local Node.js development server and automated import and transaction rule tests.
+- Repository documentation and GNU General Public License v3.0.
+
+Changed
+- Redesigned the interface as a desktop workspace with sidebar navigation, account shortcuts, compact toolbars, and a dense ledger.
+- Replaced the settings dialog with a full-page Settings view.
+- Added contextual Settings shortcuts with animated scrolling and reduced-motion support.
+- Reordered Settings to Transaction rules, Categories, Bank import, Appearance, and Local database.
+- Applied the custom icon as the app logo and favicon, with navy, teal, copper, and mint theme colors.
+- Updated README.md and AGENTS.md for the current architecture and development workflow.
+
+Removed
+- Monthly budget limits and the Monthly Budget section, while retaining transaction categories.
